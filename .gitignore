@@ -1,0 +1,14 @@
+.idea/
+.vscode/
+node_modules/
+dist/
+*.zip
+*.crx
+*.xpi
+*.pem
+.env
+.env.*
+Thumbs.db
+.DS_Store
+
+/editor/editor copy.js

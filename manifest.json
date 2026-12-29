@@ -1,0 +1,15 @@
+{
+    "manifest_version": 3,
+    "name": "Simple Screenshot",
+    "version": "0.1.0",
+    "description": "Kostenlose Screenshot-Erweiterung für Firefox und Chrome.",
+    "permissions": [
+        "activeTab",
+        "scripting",
+        "storage"
+    ],
+    "action": {
+        "default_title": "Simple Screenshot",
+        "default_popup": "popup/popup.html"
+    }
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simple Screenshot</title>
+    <style>
+        body {
+            width: 240px;
+            margin: 0;
+            padding: 12px;
+            font-family: Arial, sans-serif;
+        }
+
+        h3 {
+            margin: 0 0 12px;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            text-align: left;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #fff;
+        }
+
+        button:hover {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <h3>Simple Screenshot</h3>
+
+    <button id="full">Full Page Screenshot</button>
+    <button id="area">Area Screenshot</button>
+    <button id="visible">Simple Page Screenshot</button>
+    <script src="popup.js"></script>
+</body>
+</html>
