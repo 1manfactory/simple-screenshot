@@ -226,13 +226,13 @@
         try {
             const blob = new Promise((resolve, reject) => {
                 canvas.toBlob(result => result ? resolve(result) :
-                    reject(new Error('PNG-Erstellung fehlgeschlagen')), 'image/png');
+                    reject(new Error('PNG generation failed')), 'image/png');
             });
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            showStatus('In Zwischenablage kopiert ✓');
+            showStatus('Copied to clipboard ✓');
         } catch (error) {
-            console.error('Kopieren fehlgeschlagen:', error);
-            showStatus('Kopieren fehlgeschlagen', true);
+            console.error('Copy failed:', error);
+            showStatus('Copy failed', true);
         } finally {
             copying = false;
             updateButtons();
@@ -277,7 +277,7 @@
         try {
             const { screenshot } = await chrome.storage.session.get('screenshot');
             if (!screenshot) {
-                showStatus('Kein Screenshot vorhanden', true);
+                showStatus('No screenshot available', true);
                 return;
             }
             const image = new Image();
@@ -285,18 +285,18 @@
             try {
                 await image.decode();
             } catch (error) {
-                console.error('Bild konnte nicht geladen werden:', error);
-                showStatus('Screenshot konnte nicht geladen werden', true);
+                console.error('Image could not be loaded:', error);
+                showStatus('Screenshot could not be loaded', true);
                 return;
             }
             canvas.width = image.naturalWidth;
             canvas.height = image.naturalHeight;
             ctx.drawImage(image, 0, 0);
             ready = true;
-            showStatus('Screenshot erstellt ✓');
+            showStatus('Screenshot captured ✓');
         } catch (error) {
-            console.error('Editor-Fehler:', error);
-            showStatus('Fehler beim Laden', true);
+            console.error('Editor error:', error);
+            showStatus('Error loading', true);
         } finally {
             updateButtons();
         }

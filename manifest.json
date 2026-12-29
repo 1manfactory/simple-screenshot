@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Simple Screenshot",
     "version": "0.1.0",
-    "description": "Kostenlose Screenshot-Erweiterung für Firefox und Chrome.",
+    "description": "Capture, annotate, and save screenshots directly in your browser. Free and open source.",
     "permissions": [
         "activeTab",
         "scripting",

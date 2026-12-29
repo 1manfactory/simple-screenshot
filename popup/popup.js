@@ -21,6 +21,6 @@ document.getElementById('visible').addEventListener('click', async () => {
 
         window.close();
     } catch (error) {
-        console.error('Screenshot fehlgeschlagen:', error);
+        console.error('Screenshot capture failed:', error);
     }
 });
