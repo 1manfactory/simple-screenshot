@@ -89,3 +89,22 @@ document.addEventListener('keydown', event => {
         cancelCapture();
     }
 });
+
+window.addEventListener('blur', async () => {
+    const button = document.getElementById('cancel');
+
+    if (button.dataset.mode === 'close') {
+        window.close();
+        return;
+    }
+
+    try {
+        const currentWindow = await chrome.windows.getCurrent();
+
+        await chrome.windows.update(currentWindow.id, {
+            focused: true
+        });
+    } catch (error) {
+        console.error('Progress window focus failed:', error);
+    }
+});
