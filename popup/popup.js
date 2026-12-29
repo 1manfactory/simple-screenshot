@@ -1,3 +1,5 @@
+document.getElementById('version').textContent =
+    `Version ${chrome.runtime.getManifest().version}`;
 
 async function captureScreenshot() {
     const [sourceTab] = await chrome.tabs.query({
@@ -48,7 +50,8 @@ document.getElementById('copy').addEventListener('click', async () => {
         window.close();
     } catch (error) {
         console.error('Screenshot copy failed:', error);
-        document.getElementById('copy').textContent = 'Copy failed';
+        document.querySelector('#copy .button-title').textContent =
+            'Copy failed';
     }
 });
 
@@ -69,7 +72,7 @@ document.getElementById('selected').addEventListener('click', async () => {
         window.close();
     } catch (error) {
         console.error('Area selection failed:', error);
-        document.getElementById('selected').textContent =
+        document.querySelector('#selected .button-title').textContent =
             'Selection unavailable';
     }
 });
@@ -89,7 +92,7 @@ document.getElementById('full').addEventListener('click', async () => {
         window.close();
     } catch (error) {
         console.error('Full page capture failed:', error);
-        document.getElementById('full').textContent =
+        document.querySelector('#full .button-title').textContent =
             'Capture failed';
     }
 });

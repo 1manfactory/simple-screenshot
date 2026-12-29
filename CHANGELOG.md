@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.1] - 2026-12-29
+
+### Added
+- Full-page screenshot capture with automatic scrolling and stitching.
+- Dedicated progress window with progress indicator and cancellation.
+- Visible error messages for failed full-page captures.
+- Light and dark mode support for the popup and editor.
+
+### Changed
+- Redesigned popup with grouped capture actions and descriptive labels.
+- Redesigned editor toolbar with SVG icons and grouped drawing tools.
+- Sticky editor toolbar for editing long screenshots.
+- Popup version number is now read directly from the extension manifest.
+- Improved progress window focus and dismissal behavior.
+
+### Fixed
+- Popup error messages no longer remove button icons and descriptions.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

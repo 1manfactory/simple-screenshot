@@ -16,6 +16,15 @@ Designed for everyday use with a simple interface, fast workflows, and local ima
 - Support for browser zoom and high-DPI displays
 - Preserve the original screenshot resolution
 - Automatically return to the original browser tab when closing the editor
+- Full-page screenshots with automatic scrolling and stitching
+- Progress indicator with cancellation for full-page captures
+
+### User Interface
+
+- Redesigned popup with clearly grouped capture actions
+- Editor toolbar with SVG icons and grouped drawing tools
+- Sticky toolbar for editing long screenshots
+- Automatic light and dark mode support
 
 ### Screenshot Editor
 
@@ -48,7 +57,7 @@ Simple Screenshot uses only the following browser permissions:
 |---|---|
 | `activeTab` | Capture the currently active browser tab |
 | `storage` | Temporarily transfer screenshots to the editor |
-| `scripting` | Enable interactive area selection on the current web page |
+| `scripting` | Enable interactive area selection and full-page capture on the current web page |
 
 No permanent access to all websites is required.
 
@@ -85,11 +94,14 @@ Click the Simple Screenshot icon in your browser toolbar.
 
 | Button | Action |
 |---|---|
-| Capture Visible Page | Capture the visible page and open the screenshot editor |
+| Selected Area | Select a rectangular area and open it in the editor |
+| Visible Page | Capture the visible page and open it in the editor |
+| Full Page | Capture the entire page using automatic scrolling and stitching |
 | Copy Visible Page | Copy the visible page directly to the clipboard |
-| Capture Selected Area | Select a rectangular area and open it in the screenshot editor |
 
-Area selection is not available on protected browser pages or other pages where script injection is restricted.
+Area selection and full-page capture are not available on protected browser pages or other pages where script injection is restricted.
+
+Full-page capture can be cancelled at any time using the dedicated progress window. Extremely large pages may exceed the supported image dimensions.
 
 ## Keyboard Shortcuts
 
@@ -135,8 +147,8 @@ The build script generates browser-specific development directories and release 
 dist/
 ├── chrome/
 ├── firefox/
-├── simple-screenshot-1.2.0-chrome.zip
-└── simple-screenshot-1.2.0-firefox.zip
+├── simple-screenshot-1.3.1-chrome.zip
+└── simple-screenshot-1.3.1-firefox.zip
 ```
 
 ### Local Testing
