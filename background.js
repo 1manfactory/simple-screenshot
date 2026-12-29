@@ -131,9 +131,20 @@ async function captureFullPage(tabId) {
     let injected = false;
     let screenshot;
 
-
+    let captureFailed = false;
 
     try {
+        if (fullPageProgressWindowId !== undefined) {
+            const windowId = fullPageProgressWindowId;
+
+            fullPageProgressWindowId = undefined;
+
+            try {
+                await chrome.windows.remove(windowId);
+            } catch (error) {
+                console.error('Previous progress window cleanup failed:', error);
+            }
+        }
         const sourceTab = await chrome.tabs.get(tabId);
         await chrome.storage.session.set({
             fullPageProgress: {
@@ -317,6 +328,19 @@ async function captureFullPage(tabId) {
             return;
         }
 
+    } catch (error) {
+        captureFailed = true;
+
+        console.error('Full page capture failed:', error);
+
+        await chrome.storage.session.set({
+            fullPageProgress: {
+                error: error.message
+            }
+        });
+
+        return;
+
     } finally {
         if (injected) {
             try {
@@ -328,22 +352,26 @@ async function captureFullPage(tabId) {
             }
         }
 
-        if (fullPageProgressWindowId !== undefined) {
-            const windowId = fullPageProgressWindowId;
+        if (!captureFailed) {
+            if (fullPageProgressWindowId !== undefined) {
+                const windowId = fullPageProgressWindowId;
 
-            fullPageProgressWindowId = undefined;
+                fullPageProgressWindowId = undefined;
+
+                try {
+                    await chrome.windows.remove(windowId);
+                } catch (error) {
+                    console.error('Progress window cleanup failed:', error);
+                }
+            }
 
             try {
-                await chrome.windows.remove(windowId);
+                await chrome.storage.session.remove('fullPageProgress');
             } catch (error) {
-                console.error('Progress window cleanup failed:', error);
+                console.error('Progress cleanup failed:', error);
             }
         }
-        try {
-            await chrome.storage.session.remove('fullPageProgress');
-        } catch (error) {
-            console.error('Progress cleanup failed:', error);
-        }
+
         fullPageCaptureRunning = false;
     }
 

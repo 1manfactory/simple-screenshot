@@ -7,6 +7,25 @@ function updateProgress(state) {
         return;
     }
 
+    if (state.error) {
+        document.getElementById('status').textContent =
+            state.error;
+
+        document.getElementById('progress').style.display =
+            'none';
+
+        document.getElementById('details').style.display =
+            'none';
+
+        const button = document.getElementById('cancel');
+
+        button.textContent = 'Close';
+        button.disabled = false;
+        button.dataset.mode = 'close';
+
+        return;
+    }
+
     const { completed, total } = state;
 
     const percent = total > 0
@@ -44,6 +63,11 @@ chrome.storage.session.get('fullPageProgress')
     });
 
 async function cancelCapture() {
+    if (document.getElementById('cancel').dataset.mode === 'close') {
+        window.close();
+        return;
+    }
+
     document.getElementById('cancel').disabled = true;
 
     document.getElementById('status').textContent =
