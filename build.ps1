@@ -10,6 +10,7 @@ $files = @(
     "LICENSE"
     "background.js"
     "capture/selection.js"
+    "capture/fullpage.js"
     "editor/editor.html"
     "editor/editor.js"
     "popup/popup.html"

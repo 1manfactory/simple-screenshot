@@ -73,3 +73,23 @@ document.getElementById('selected').addEventListener('click', async () => {
             'Selection unavailable';
     }
 });
+
+document.getElementById('full').addEventListener('click', async () => {
+    try {
+        const [sourceTab] = await chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        });
+
+        await chrome.runtime.sendMessage({
+            type: 'captureFullPage',
+            tabId: sourceTab.id
+        });
+
+        window.close();
+    } catch (error) {
+        console.error('Full page capture failed:', error);
+        document.getElementById('full').textContent =
+            'Capture failed';
+    }
+});
