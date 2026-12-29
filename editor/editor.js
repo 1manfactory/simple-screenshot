@@ -10,6 +10,7 @@
     const undoButton = document.getElementById('undo');
     const redoButton = document.getElementById('redo');
     const copyButton = document.getElementById('copy');
+    const downloadButton = document.getElementById('download');
     const tools = new Map(['arrow', 'rectangle', 'freehand', 'text']
         .map(id => [id, document.getElementById(id)]));
     const undoHistory = [];
@@ -37,6 +38,7 @@
         undoButton.disabled = busy || !undoHistory.length;
         redoButton.disabled = busy || !redoHistory.length;
         copyButton.disabled = busy || copying;
+        downloadButton.disabled = busy;
         for (const button of tools.values()) button.disabled = !ready || !!gesture;
     }
 
@@ -219,16 +221,49 @@
         input.focus();
     });
 
+    function createPngBlob() {
+        return new Promise((resolve, reject) => {
+            canvas.toBlob(result => result ? resolve(result) :
+                reject(new Error('PNG generation failed')), 'image/png');
+        });
+    }
+
+    async function downloadScreenshot() {
+        if (!ready || gesture || activeTextInput) return;
+
+        try {
+            const blob = await createPngBlob();
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const timestamp = new Date().toISOString()
+                .replace(/[:.]/g, '-');
+
+            link.href = url;
+            link.download = `screenshot-${timestamp}.png`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showStatus('Download started ✓');
+        } catch (error) {
+            console.error('Download failed:', error);
+            showStatus('Download failed', true);
+        }
+    }
+
     async function copyScreenshot() {
         if (!ready || copying || gesture || activeTextInput) return;
         copying = true;
         updateButtons();
         try {
-            const blob = new Promise((resolve, reject) => {
-                canvas.toBlob(result => result ? resolve(result) :
-                    reject(new Error('PNG generation failed')), 'image/png');
-            });
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            const blob = await createPngBlob();
+            await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': blob })
+            ]);
             showStatus('Copied to clipboard ✓');
         } catch (error) {
             console.error('Copy failed:', error);
@@ -247,6 +282,7 @@
     undoButton.addEventListener('click', undo);
     redoButton.addEventListener('click', redo);
     copyButton.addEventListener('click', copyScreenshot);
+    downloadButton.addEventListener('click', downloadScreenshot);
 
     document.addEventListener('keydown', event => {
         if (event.defaultPrevented || event.isComposing) return;
