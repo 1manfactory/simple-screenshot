@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Screenshot</title>
+
+    <style>
+        body {
+            padding: 20px;
+            font: 14px Arial, sans-serif;
+            background: #ffffff;
+            color: #222222;
+        }
+
+        h2 {
+            font-size: 18px;
+        }
+
+        progress {
+            width: 100%;
+            height: 16px;
+            accent-color: #2563eb;
+        }
+
+        #details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #555555;
+        }
+
+        button {
+            box-sizing: border-box;
+            width: 100%;
+            margin-top: 16px;
+            padding: 8px;
+            background: #ffffff;
+            color: #222222;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        button:hover {
+            background: #f0f0f0;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Simple Screenshot</h2>
+
+    <p id="status">Capturing full page…</p>
+
+    <progress id="progress" max="100" value="0"></progress>
+
+    <div id="details">
+        <span id="counter">Preparing…</span>
+        <span id="percent">0%</span>
+    </div>
+    <button id="cancel" type="button">Cancel (Esc)</button>
+    <script src="progress.js"></script>
+</body>
+
+</html>

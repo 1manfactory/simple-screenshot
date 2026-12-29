@@ -2,6 +2,12 @@
 'use strict';
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === 'cancelFullPageCapture') {
+        fullPageCaptureCancelled = true;
+
+        sendResponse({ success: true });
+        return false;
+    }
     if (message.type === 'captureFullPage') {
         captureFullPage(message.tabId).catch(error => {
             console.error('Full page capture failed:', error);
@@ -104,6 +110,15 @@ async function blobToDataURL(blob) {
 
 
 let fullPageCaptureRunning = false;
+let fullPageCaptureCancelled = false;
+let fullPageProgressWindowId;
+
+chrome.windows.onRemoved.addListener(windowId => {
+    if (windowId === fullPageProgressWindowId) {
+        fullPageCaptureCancelled = true;
+        fullPageProgressWindowId = undefined;
+    }
+});
 
 async function captureFullPage(tabId) {
     if (fullPageCaptureRunning) {
@@ -111,12 +126,30 @@ async function captureFullPage(tabId) {
     }
 
     fullPageCaptureRunning = true;
+    fullPageCaptureCancelled = false;
 
     let injected = false;
     let screenshot;
 
+
+
     try {
         const sourceTab = await chrome.tabs.get(tabId);
+        await chrome.storage.session.set({
+            fullPageProgress: {
+                completed: 0,
+                total: 0
+            }
+        });
+        const progressWindow = await chrome.windows.create({
+            url: chrome.runtime.getURL('progress/progress.html'),
+            type: 'popup',
+            width: 340,
+            height: 300,
+            focused: true
+        });
+
+        fullPageProgressWindowId = progressWindow.id;
 
         await chrome.scripting.executeScript({
             target: { tabId },
@@ -142,20 +175,19 @@ async function captureFullPage(tabId) {
             Math.ceil(page.height / page.viewportHeight);
 
         let completedCaptures = 0;
-
-        await chrome.action.setBadgeBackgroundColor({
-            color: '#2563eb',
-            tabId
-        });
-
-        await chrome.action.setBadgeText({
-            text: '0%',
-            tabId
+        await chrome.storage.session.set({
+            fullPageProgress: {
+                completed: 0,
+                total: totalCaptures
+            }
         });
 
         for (let y = 0; y < page.height; y += page.viewportHeight) {
-            for (let x = 0; x < page.width; x += page.viewportWidth) {
 
+            for (let x = 0; x < page.width; x += page.viewportWidth) {
+                if (fullPageCaptureCancelled) {
+                    return;
+                }
                 const position = await chrome.tabs.sendMessage(tabId, {
                     type: 'fullPageScroll',
                     x,
@@ -168,17 +200,15 @@ async function captureFullPage(tabId) {
 
                 // Allow rendering and respect capture rate limits.
                 await new Promise(resolve => setTimeout(resolve, 600));
+                if (fullPageCaptureCancelled) {
+                    return;
+                }
 
                 const currentTab = await chrome.tabs.get(tabId);
 
                 if (!currentTab.active) {
                     throw new Error('Source tab is no longer active');
                 }
-
-                const state = await chrome.tabs.sendMessage(tabId, {
-                    type: 'fullPageProgressVisibility',
-                    visible: false
-                });
 
                 const image = await chrome.tabs.captureVisibleTab(
                     sourceTab.windowId,
@@ -191,6 +221,9 @@ async function captureFullPage(tabId) {
                 );
 
                 try {
+                    if (fullPageCaptureCancelled) {
+                        return;
+                    }
                     if (!canvas) {
                         scaleX = bitmap.width / page.viewportWidth;
                         scaleY = bitmap.height / page.viewportHeight;
@@ -258,16 +291,17 @@ async function captureFullPage(tabId) {
                 }
                 completedCaptures++;
 
-                const progress = Math.round(
-                    completedCaptures / totalCaptures * 100
-                );
-
-                await chrome.action.setBadgeText({
-                    text: `${progress}%`,
-                    tabId
+                await chrome.storage.session.set({
+                    fullPageProgress: {
+                        completed: completedCaptures,
+                        total: totalCaptures
+                    }
                 });
-
             }
+        }
+
+        if (fullPageCaptureCancelled) {
+            return;
         }
 
         if (!canvas) {
@@ -279,6 +313,9 @@ async function captureFullPage(tabId) {
         });
 
         screenshot = await blobToDataURL(blob);
+        if (fullPageCaptureCancelled) {
+            return;
+        }
 
     } finally {
         if (injected) {
@@ -291,15 +328,22 @@ async function captureFullPage(tabId) {
             }
         }
 
-        try {
-            await chrome.action.setBadgeText({
-                text: '',
-                tabId
-            });
-        } catch (error) {
-            console.error('Badge cleanup failed:', error);
-        }
+        if (fullPageProgressWindowId !== undefined) {
+            const windowId = fullPageProgressWindowId;
 
+            fullPageProgressWindowId = undefined;
+
+            try {
+                await chrome.windows.remove(windowId);
+            } catch (error) {
+                console.error('Progress window cleanup failed:', error);
+            }
+        }
+        try {
+            await chrome.storage.session.remove('fullPageProgress');
+        } catch (error) {
+            console.error('Progress cleanup failed:', error);
+        }
         fullPageCaptureRunning = false;
     }
 

@@ -15,6 +15,8 @@ $files = @(
     "editor/editor.js"
     "popup/popup.html"
     "popup/popup.js"
+    "progress/progress.html"
+    "progress/progress.js"
     "icons/icon-16.png"
     "icons/icon-32.png"
     "icons/icon-48.png"
