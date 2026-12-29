@@ -5,7 +5,6 @@
     "description": "Capture, annotate, and save screenshots directly in your browser. Free and open source.",
     "permissions": [
         "activeTab",
-        "scripting",
         "storage"
     ],
     "action": {
