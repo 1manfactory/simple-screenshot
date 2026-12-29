@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 128 128">
+
+    <rect width="128" height="128"
+          rx="24" fill="#2563eb"/>
+
+    <g fill="none"
+       stroke="#ffffff"
+       stroke-width="8"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+
+        <path d="M47 25 H25 V47
+                 M81 25 H103 V47
+                 M25 81 V103 H47
+                 M103 81 V103 H81"/>
+
+        <path d="M43 85 L85 43
+                 M62 43 H85 V66"/>
+    </g>
+</svg>
