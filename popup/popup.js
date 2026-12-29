@@ -1,14 +1,21 @@
+
+async function captureScreenshot() {
+    const [sourceTab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    });
+
+    const image = await chrome.tabs.captureVisibleTab(
+        sourceTab.windowId,
+        { format: 'png' }
+    );
+
+    return { sourceTab, image };
+}
+
 document.getElementById('visible').addEventListener('click', async () => {
     try {
-        const [sourceTab] = await chrome.tabs.query({
-            active: true,
-            currentWindow: true
-        });
-
-        const image = await chrome.tabs.captureVisibleTab(
-            sourceTab.windowId,
-            { format: 'png' }
-        );
+        const { sourceTab, image } = await captureScreenshot();
 
         await chrome.storage.session.set({
             screenshot: image
@@ -16,11 +23,53 @@ document.getElementById('visible').addEventListener('click', async () => {
 
         await chrome.tabs.create({
             url: chrome.runtime.getURL('editor/editor.html'),
-            index: sourceTab.index + 1
+            index: sourceTab.index + 1,
+            openerTabId: sourceTab.id
         });
 
         window.close();
     } catch (error) {
         console.error('Screenshot capture failed:', error);
+    }
+});
+
+document.getElementById('copy').addEventListener('click', async () => {
+    try {
+        const imagePromise = captureScreenshot()
+            .then(({ image }) => fetch(image))
+            .then(response => response.blob());
+
+        await navigator.clipboard.write([
+            new ClipboardItem({
+                'image/png': imagePromise
+            })
+        ]);
+
+        window.close();
+    } catch (error) {
+        console.error('Screenshot copy failed:', error);
+        document.getElementById('copy').textContent = 'Copy failed';
+    }
+});
+
+document.getElementById('selected').addEventListener('click', async () => {
+    try {
+        const [sourceTab] = await chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        });
+
+        await chrome.scripting.executeScript({
+            target: {
+                tabId: sourceTab.id
+            },
+            files: ['/capture/selection.js']
+        });
+
+        window.close();
+    } catch (error) {
+        console.error('Area selection failed:', error);
+        document.getElementById('selected').textContent =
+            'Selection unavailable';
     }
 });
